@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneio de Natal — Nintendo Switch</title>
+  <style>
+    :root {
+      --bg: #081812;
+      --surface: #102920;
+      --surface-2: #17382c;
+      --accent: #e63946;
+      --gold: #f4c430;
+      --text: #f3f7f4;
+      --muted: #b6c9c0;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #173c2e, var(--bg) 68%);
+      color: var(--text);
+    }
+
+    /* Menu principal sempre visível no topo */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(8, 24, 18, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .menu-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn,
+    button,
+    input,
+    select {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      outline: 2px solid var(--gold);
+    }
+
+    .btn-red {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      border-color: transparent;
+      color: #132018;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 196, 48, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(244, 196, 48, 0.35);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 22px auto;
+      padding: 0 16px 56px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .bracket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--gold);
+    }
+
+    .player {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-bottom: 6px;
+    }
+
+    .player.winner {
+      outline: 2px solid var(--gold);
+    }
+
+    /* Modais isolados fora do sync */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0, 0, 0, 0.76);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .row > * {
+      flex: 1 1 150px;
+    }
+
+    .error {
+      color: #ff94a8;
+      font-size: 0.88rem;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    pre {
+      margin: 0 0 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #07120e;
+      border: 1px solid var(--border);
+      color: #cce8dc;
+      font-size: 0.78rem;
+      max-height: 190px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="mainMenuBar">
+    <div class="brand">
+      <span>🎄 Switch Xmas Cup</span>
+      <span class="pill" id="syncPill">Sync ON</span>
+    </div>
+    <nav class="menu-nav" aria-label="Menu principal">
+      <button type="button" class="nav-btn active" data-view="bracket">Chaves</button>
+      <button type="button" class="nav-btn" data-view="rules">Regras</button>
+      <button type="button" class="nav-btn btn-gold" id="btnOpenAdmin">Administrador</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <span id="syncText">Sincronização automática ativa</span>
+      <span id="roleText">Visitante</span>
+    </div>
+
+    <!-- Área de sincronização do torneio -->
+    <section id="view-bracket" class="view active">
+      <div id="syncMatchesGrid" class="bracket-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Aba estática de regras -->
+    <section id="view-rules" class="view">
+      <div class="card">
+        <h3>Regras do Torneio de Natal</h3>
+        <p>Modo VS / 150cc sem itens pesados em partidas classificatórias; final em MD3. O placar sincroniza automaticamente entre abas abertas no mesmo navegador.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Gate de senha -->
+  <div id="gateOverlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Administrador</h2>
+      <p>Digite a senha para abrir o menu de controle.</p>
+      <div class="row">
+        <input id="passInput" type="password" placeholder="Senha" autocomplete="off" />
+        <button id="btnSubmitPass" type="button" class="btn-red">Entrar</button>
+      </div>
+      <div id="gateError" class="error"></div>
+      <div class="footer-actions">
+        <button id="btnCancelGate" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel do administrador -->
+  <div id="adminOverlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Menu do Administrador</h2>
+      <p>Altere resultados sem interromper a sincronização.</p>
+
+      <div class="row">
+        <select id="matchSelect"></select>
+        <select id="winnerSelect">
+          <option value="0">Jogador 1 venceu</option>
+          <option value="1">Jogador 2 venceu</option>
+          <option value="-1">Sem vencedor</option>
+        </select>
+        <button id="btnSaveMatch" type="button" class="btn-red">Salvar</button>
+      </div>
+
+      <div class="actions-grid">
+        <button id="btnToggleSync" type="button">Pausar / Retomar Sync</button>
+        <button id="btnSyncNow" type="button">Sincronizar agora</button>
+        <button id="btnResetKey" type="button">Resetar chave</button>
+        <button id="btnExportJson" type="button">Copiar JSON</button>
+      </div>
+
+      <pre id="stateJsonBox"></pre>
+
+      <div class="footer-actions">
+        <button id="btnLogoutAdmin" type="button" class="btn-red">Sair do Admin</button>
+        <button id="btnCloseAdmin" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ADMIN_PASS = "Natal2026";
+      const STORAGE_KEY = "switch_natal_torneio_v2";
+      const CHANNEL_NAME = "switch_natal_torneio_channel";
+      const POLL_MS = 3000;
+
+      const DEFAULT_DATA = {
+        syncEnabled: true,
+        updatedAt: Date.now(),
+        matches: [
+          { id: "m1", title: "Quartas 1 — Mario Kart 8", players: ["Lucas", "Ana"], score: [0, 0], winner: -1 },
+          { id: "m2", title: "Quartas 2 — Smash Bros", players: ["Pedro", "Bia"], score: [0, 0], winner: -1 },
+          { id: "m3", title: "Semifinal — Splatoon 3", players: ["Vencedor Q1", "Vencedor Q2"], score: [0, 0], winner: -1 },
+          { id: "m4", title: "Final de Natal", players: ["Finalista A", "Finalista B"], score: [0, 0], winner: -1 }
+        ]
+      };
+
+      const ui = {
+        view: "bracket",
+        isAdmin: false,
+        gateOpen: false,
+        adminOpen: false
+      };
+
+      let data = loadData();
+      const bc = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        syncGrid: $("syncMatchesGrid"),
+        syncPill: $("syncPill"),
+        syncText: $("syncText"),
+        roleText: $("roleText"),
+        btnOpenAdmin: $("btnOpenAdmin"),
+        gateOverlay: $("gateOverlay"),
+        passInput: $("passInput"),
+        btnSubmitPass: $("btnSubmitPass"),
+        btnCancelGate: $("btnCancelGate"),
+        gateError: $("gateError"),
+        adminOverlay: $("adminOverlay"),
+        matchSelect: $("matchSelect"),
+        winnerSelect: $("winnerSelect"),
+        btnSaveMatch: $("btnSaveMatch"),
+        btnToggleSync: $("btnToggleSync"),
+        btnSyncNow: $("btnSyncNow"),
+        btnResetKey: $("btnResetKey"),
+        btnExportJson: $("btnExportJson"),
+        stateJsonBox: $("stateJsonBox"),
+        btnLogoutAdmin: $("btnLogoutAdmin"),
+        btnCloseAdmin: $("btnCloseAdmin")
+      };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.matches)) return cloneDefault();
+          return parsed;
+        } catch {
+          return cloneDefault();
+        }
+      }
+
+      function saveData(nextData) {
+        data = { ...nextData, updatedAt: Date.now() };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        if (bc) bc.postMessage(data);
+        renderMatches();
+        renderAdmin();
+      }
+
+      function esc(text) {
+        return String(text)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function renderMatches() {
+        els.syncGrid.innerHTML = data.matches.map((m) => `
+          <article class="card">
+            <h3>${esc(m.title)}</h3>
+            <div class="player ${m.winner === 0 ? "winner" : ""}">
+              <span>${esc(m.players[0])}</span>
+              <strong>${Number(m.score[0]) || 0}</strong>
+            </div>
+            <div class="player ${m.winner === 1 ? "winner" : ""}">
+              <span>${esc(m.players[1])}</span>
+              <strong>${Number(m.score[1]) || 0}</strong>
+            </div>
+          </article>
+        `).join("");
+
+        const time = new Date(data.updatedAt).toLocaleTimeString("pt-BR");
+        els.syncPill.textContent = data.syncEnabled ? "Sync ON" : "Sync OFF";
+        els.syncText.textContent = data.syncEnabled
+          ? `Sincronizado às ${time}`
+          : `Sync pausado (último: ${time})`;
+        els.roleText.textContent = ui.isAdmin ? "Administrador" : "Visitante";
+      }
+
+      function renderAdmin() {
+        const prev = els.matchSelect.value;
+        els.matchSelect.innerHTML = data.matches
+          .map((m) => `<option value="${m.id}">${esc(m.title)}</option>`)
+          .join("");
+        if (prev && data.matches.some((m) => m.id === prev)) {
+          els.matchSelect.value = prev;
+        }
+        els.stateJsonBox.textContent = JSON.stringify(data, null, 2);
+      }
+
+      function applyUiState() {
+        document.querySelectorAll(".view").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === `view-${ui.view}`);
+        });
+        document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === ui.view);
+        });
+        els.gateOverlay.classList.toggle("open", ui.gateOpen);
+        els.adminOverlay.classList.toggle("open", ui.adminOpen && ui.isAdmin);
+      }
+
+      function openAdmin() {
+        if (ui.isAdmin) {
+          ui.adminOpen = true;
+          renderAdmin();
+          applyUiState();
+          return;
+        }
+        ui.gateOpen = true;
+        els.gateError.textContent = "";
+        els.passInput.value = "";
+        applyUiState();
+        els.passInput.focus();
+      }
+
+      function checkPassword() {
+        if (els.passInput.value.trim() === ADMIN_PASS) {
+          ui.isAdmin = true;
+          ui.gateOpen = false;
+          ui.adminOpen = true;
+          els.passInput.value = "";
+          els.gateError.textContent = "";
+          renderMatches();
+          renderAdmin();
+          applyUiState();
+        } else {
+          els.gateError.textContent = "Senha inválida.";
+        }
+      }
+
+      document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          ui.view = btn.dataset.view;
+          applyUiState();
+        });
+      });
+
+      els.btnOpenAdmin.addEventListener("click", openAdmin);
+      els.btnSubmitPass.addEventListener("click", checkPassword);
+      els.passInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkPassword();
+      });
+      els.btnCancelGate.addEventListener("click", () => {
+        ui.gateOpen = false;
+        applyUiState();
+      });
+
+      els.btnSaveMatch.addEventListener("click", () => {
+        const id = els.matchSelect.value;
+        const winner = Number(els.winnerSelect.value);
+        const matches = data.matches.map((m) => {
+          if (m.id !== id) return m;
+          const score = winner === 0 ? [1, 0] : winner === 1 ? [0, 1] : [0, 0];
+          return { ...m, winner, score };
+        });
+        saveData({ ...data, matches });
+      });
+
+      els.btnToggleSync.addEventListener("click", () => {
+        saveData({ ...data, syncEnabled: !data.syncEnabled });
+      });
+
+      els.btnSyncNow.addEventListener("click", () => {
+        data = loadData();
+        renderMatches();
+        renderAdmin();
+      });
+
+      els.btnResetKey.addEventListener("click", () => {
+        saveData(cloneDefault());
+      });
+
+      els.btnExportJson.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+          els.btnExportJson.textContent = "Copiado!";
+          setTimeout(() => { els.btnExportJson.textContent = "Copiar JSON"; }, 1400);
+        } catch {
+          els.btnExportJson.textContent = "Erro ao copiar";
+        }
+      });
+
+      els.btnLogoutAdmin.addEventListener("click", () => {
+        ui.isAdmin = false;
+        ui.adminOpen = false;
+        renderMatches();
+        applyUiState();
+      });
+
+      els.btnCloseAdmin.addEventListener("click", () => {
+        ui.adminOpen = false;
+        applyUiState();
+      });
+
+      if (bc) {
+        bc.onmessage = (ev) => {
+          if (!data.syncEnabled || !ev.data) return;
+          data = ev.data;
+          renderMatches();
+          if (ui.adminOpen) renderAdmin();
+        };
+      }
+
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === STORAGE_KEY && data.syncEnabled) {
+          data = loadData();
+          renderMatches();
+          if (ui.adminOpen) renderAdmin();
+        }
+      });
+
+      setInterval(() => {
+        if (!data.syncEnabled) return;
+        const latest = loadData();
+        if (latest.updatedAt !== data.updatedAt) {
+          data = latest;
+          renderMatches();
+          if (ui.adminOpen) renderAdmin();
+        }
+      }, POLL_MS);
+
+      renderMatches();
+      renderAdmin();
+      applyUiState();
+    })();
+  </script>
+</body>
+</html>
