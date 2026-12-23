@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneio de Natal — Nintendo Switch</title>
+  <style>
+    :root {
+      --bg: #081812;
+      --surface: #102920;
+      --surface-2: #183a2e;
+      --accent: #e63946;
+      --gold: #f4c430;
+      --text: #f4f7f5;
+      --muted: #b8cbc2;
+      --border: rgba(255, 255, 255, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #173d2f, var(--bg) 70%);
+      color: var(--text);
+    }
+
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1a3f30, #06130e 75%);
+    }
+
+    #lockScreen.hidden {
+      display: none !important;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .lock-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(230, 57, 70, 0.2);
+      border: 1px solid rgba(230, 57, 70, 0.45);
+      color: #ff9aa8;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .lock-card h1 {
+      margin: 0 0 10px;
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+
+    .lock-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .games-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .game-chip {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .admin-gate-box {
+      display: none;
+      margin-top: 14px;
+      text-align: left;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .admin-gate-box.open {
+      display: block;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(8, 24, 18, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 196, 48, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(244, 196, 48, 0.35);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, select {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-red { background: var(--accent); border-color: transparent; color: #fff; }
+    .btn-gold { background: var(--gold); border-color: transparent; color: #132018; }
+    .btn-full { width: 100%; }
+
+    .container {
+      max-width: 980px;
+      margin: 22px auto;
+      padding: 0 16px 56px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .card.active-game { outline: 2px solid var(--gold); }
+
+    .card h3 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .score-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-bottom: 6px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .row > * { flex: 1 1 140px; }
+
+    .error {
+      color: #ff94a8;
+      font-size: 0.88rem;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .modal h2 { margin: 0 0 8px; }
+    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 0.92rem; }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <section id="lockScreen" aria-live="polite">
+    <div class="lock-card">
+      <div class="lock-badge">AGUARDANDO LIBERAÇÃO</div>
+      <h1>Chame o administrador para começar o torneio</h1>
+      <p>O Torneio de Natal do Nintendo Switch ainda não foi iniciado.</p>
+
+      <div class="games-preview">
+        <span class="game-chip">Just Dance</span>
+        <span class="game-chip">New Super Mario Bros. Deluxe</span>
+        <span class="game-chip">Mario Party Jamboree</span>
+        <span class="game-chip">Mario Kart 8</span>
+      </div>
+
+      <button id="btnShowGate" type="button" class="btn-gold btn-full">
+        Administrador (iniciar torneio)
+      </button>
+
+      <div id="lockGateBox" class="admin-gate-box">
+        <div class="row">
+          <input id="lockPassInput" type="password" placeholder="Senha do administrador" autocomplete="off" />
+          <button id="btnUnlockStart" type="button" class="btn-red">Iniciar torneio</button>
+        </div>
+        <div id="lockError" class="error"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <span>🎄 Switch Xmas Cup</span>
+        <span id="syncPill" class="pill">Sync ON</span>
+      </div>
+      <div class="nav-actions">
+        <span id="activeGamePill" class="pill">Jogo: Just Dance</span>
+        <button id="btnOpenAdminMenu" type="button" class="btn-gold">Menu Admin</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="status-bar">
+        <span id="syncStatus">Sincronização automática ativa</span>
+        <span id="tournamentStatus">Status: Aguardando início</span>
+      </div>
+
+      <section id="syncGamesContainer" class="games-grid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div id="adminMenuOverlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Menu do Administrador</h2>
+      <p>Controle o torneio sem quebrar a sincronização automática.</p>
+
+      <div class="row">
+        <select id="gameSelect"></select>
+        <input id="p1ScoreInput" type="number" min="0" placeholder="Pontos Jogador 1" />
+        <input id="p2ScoreInput" type="number" min="0" placeholder="Pontos Jogador 2" />
+      </div>
+
+      <div class="actions-grid">
+        <button id="btnSetActiveGame" type="button" class="btn-gold">Definir jogo ativo</button>
+        <button id="btnSaveScores" type="button" class="btn-red">Salvar placar</button>
+        <button id="btnToggleSync" type="button">Pausar / Retomar Sync</button>
+        <button id="btnForceSync" type="button">Sincronizar agora</button>
+      </div>
+
+      <div class="footer-actions">
+        <button id="btnLockTournament" type="button" class="btn-red">Bloquear / Chamar Admin</button>
+        <button id="btnCloseAdminMenu" type="button">Fechar menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./auth.js"></script>
+  <script>
+    (() => {
+      const auth = window.TournamentAuth || {
+        STORAGE_KEY: "switch_xmas_cup_started_v3",
+        safeRead: () => null,
+        safeWrite: () => {},
+        checkPassword: (v) => String(v || "").trim() === "Natal2026"
+      };
+
+      const CHANNEL_NAME = "switch_xmas_cup_channel_v3";
+      const SYNC_MS = 3000;
+
+      const DEFAULT_STATE = {
+        started: false,
+        activeGameId: "jd",
+        syncEnabled: true,
+        updatedAt: Date.now(),
+        games: [
+          { id: "jd", name: "Just Dance", players: ["Jogador 1", "Jogador 2"], score: [0, 0] },
+          { id: "nsmb", name: "New Super Mario Bros. Deluxe", players: ["Jogador 1", "Jogador 2"], score: [0, 0] },
+          { id: "mpj", name: "Mario Party Jamboree", players: ["Jogador 1", "Jogador 2"], score: [0, 0] },
+          { id: "mk8", name: "Mario Kart 8", players: ["Jogador 1", "Jogador 2"], score: [0, 0] }
+        ]
+      };
+
+      const ui = {
+        adminUnlocked: false,
+        menuOpen: false,
+        gateOpen: false
+      };
+
+      let state = loadState();
+      let bc = null;
+      try {
+        if ("BroadcastChannel" in window) {
+          bc = new BroadcastChannel(CHANNEL_NAME);
+        }
+      } catch {}
+
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        lockScreen: $("lockScreen"),
+        btnShowGate: $("btnShowGate"),
+        lockGateBox: $("lockGateBox"),
+        lockPassInput: $("lockPassInput"),
+        btnUnlockStart: $("btnUnlockStart"),
+        lockError: $("lockError"),
+        syncPill: $("syncPill"),
+        activeGamePill: $("activeGamePill"),
+        syncStatus: $("syncStatus"),
+        tournamentStatus: $("tournamentStatus"),
+        syncGamesContainer: $("syncGamesContainer"),
+        btnOpenAdminMenu: $("btnOpenAdminMenu"),
+        adminMenuOverlay: $("adminMenuOverlay"),
+        gameSelect: $("gameSelect"),
+        p1ScoreInput: $("p1ScoreInput"),
+        p2ScoreInput: $("p2ScoreInput"),
+        btnSetActiveGame: $("btnSetActiveGame"),
+        btnSaveScores: $("btnSaveScores"),
+        btnToggleSync: $("btnToggleSync"),
+        btnForceSync: $("btnForceSync"),
+        btnLockTournament: $("btnLockTournament"),
+        btnCloseAdminMenu: $("btnCloseAdminMenu")
+      };
+
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function loadState() {
+        const parsed = auth.safeRead();
+        if (!parsed || !Array.isArray(parsed.games)) return cloneDefault();
+        return parsed;
+      }
+
+      function saveState(nextState) {
+        state = { ...nextState, updatedAt: Date.now() };
+        auth.safeWrite(state);
+        try {
+          if (bc) bc.postMessage(state);
+        } catch {}
+        renderAll();
+      }
+
+      function esc(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function renderGames() {
+        els.syncGamesContainer.innerHTML = state.games.map((g) => {
+          const isActive = g.id === state.activeGameId;
+          return `
+            <article class="card ${isActive ? "active-game" : ""}">
+              <h3>${esc(g.name)} ${isActive ? "• ATIVO" : ""}</h3>
+              <div class="score-line">
+                <span>${esc(g.players[0])}</span>
+                <strong>${Number(g.score[0]) || 0}</strong>
+              </div>
+              <div class="score-line">
+                <span>${esc(g.players[1])}</span>
+                <strong>${Number(g.score[1]) || 0}</strong>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderAdminSelect() {
+        const current = els.gameSelect.value || state.activeGameId;
+        els.gameSelect.innerHTML = state.games
+          .map((g) => `<option value="${g.id}">${esc(g.name)}</option>`)
+          .join("");
+        if (state.games.some((g) => g.id === current)) {
+          els.gameSelect.value = current;
+        }
+        const selected = state.games.find((g) => g.id === els.gameSelect.value) || state.games[0];
+        if (selected) {
+          els.p1ScoreInput.value = Number(selected.score[0]) || 0;
+          els.p2ScoreInput.value = Number(selected.score[1]) || 0;
+        }
+      }
+
+      function renderAll() {
+        const activeGame = state.games.find((g) => g.id === state.activeGameId) || state.games[0];
+        const hora = new Date(state.updatedAt).toLocaleTimeString("pt-BR");
+
+        els.lockScreen.classList.toggle("hidden", Boolean(state.started));
+        els.lockGateBox.classList.toggle("open", ui.gateOpen);
+        els.adminMenuOverlay.classList.toggle("open", ui.menuOpen && ui.adminUnlocked && state.started);
+
+        els.syncPill.textContent = state.syncEnabled ? "Sync ON" : "Sync OFF";
+        els.activeGamePill.textContent = `Jogo: ${activeGame ? activeGame.name : "Just Dance"}`;
+        els.syncStatus.textContent = state.syncEnabled
+          ? `Sincronizado às ${hora}`
+          : `Sync pausado (${hora})`;
+        els.tournamentStatus.textContent = state.started
+          ? "Status: Torneio em andamento"
+          : "Status: Aguardando início";
+
+        renderGames();
+        renderAdminSelect();
+      }
+
+      function validateStart() {
+        if (auth.checkPassword(els.lockPassInput.value)) {
+          ui.adminUnlocked = true;
+          ui.gateOpen = false;
+          ui.menuOpen = false;
+          state.started = true;
+          els.lockError.textContent = "";
+          els.lockPassInput.value = "";
+          els.lockScreen.classList.add("hidden");
+          saveState({ ...state, started: true });
+        } else {
+          els.lockError.textContent = "Senha incorreta.";
+        }
+      }
+
+      els.btnShowGate.addEventListener("click", () => {
+        ui.gateOpen = !ui.gateOpen;
+        els.lockError.textContent = "";
+        renderAll();
+        if (ui.gateOpen) els.lockPassInput.focus();
+      });
+
+      els.btnUnlockStart.addEventListener("click", validateStart);
+      els.lockPassInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") validateStart();
+      });
+
+      els.btnOpenAdminMenu.addEventListener("click", () => {
+        if (!ui.adminUnlocked) {
+          ui.gateOpen = true;
+          saveState({ ...state, started: false });
+          return;
+        }
+        ui.menuOpen = true;
+        renderAll();
+      });
+
+      els.gameSelect.addEventListener("change", renderAdminSelect);
+
+      els.btnSetActiveGame.addEventListener("click", () => {
+        saveState({ ...state, activeGameId: els.gameSelect.value });
+      });
+
+      els.btnSaveScores.addEventListener("click", () => {
+        const id = els.gameSelect.value;
+        const p1 = Math.max(0, Number(els.p1ScoreInput.value) || 0);
+        const p2 = Math.max(0, Number(els.p2ScoreInput.value) || 0);
+        const games = state.games.map((g) => (g.id === id ? { ...g, score: [p1, p2] } : g));
+        saveState({ ...state, games });
+      });
+
+      els.btnToggleSync.addEventListener("click", () => {
+        saveState({ ...state, syncEnabled: !state.syncEnabled });
+      });
+
+      els.btnForceSync.addEventListener("click", () => {
+        state = loadState();
+        renderAll();
+      });
+
+      els.btnLockTournament.addEventListener("click", () => {
+        ui.adminUnlocked = false;
+        ui.menuOpen = false;
+        ui.gateOpen = true;
+        saveState({ ...state, started: false });
+      });
+
+      els.btnCloseAdminMenu.addEventListener("click", () => {
+        ui.menuOpen = false;
+        renderAll();
+      });
+
+      if (bc) {
+        bc.onmessage = (ev) => {
+          if (!state.syncEnabled || !ev.data) return;
+          state = ev.data;
+          renderAll();
+        };
+      }
+
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === auth.STORAGE_KEY && state.syncEnabled) {
+          state = loadState();
+          renderAll();
+        }
+      });
+
+      setInterval(() => {
+        if (!state.syncEnabled) return;
+        const latest = loadState();
+        if (latest.updatedAt !== state.updatedAt) {
+          state = latest;
+          renderAll();
+        }
+      }, SYNC_MS);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
