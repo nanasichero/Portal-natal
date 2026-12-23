@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneio de Natal — Nintendo Switch</title>
+  <style>
+    :root {
+      --bg: #0b1511;
+      --switch-red: #e60012;
+      --switch-blue: #00b0ea;
+      --surface: #12281f;
+      --surface-card: #183428;
+      --gold: #ffcc00;
+      --text: #f4f7f5;
+      --muted: #a6bdae;
+      --border: rgba(255, 255, 255, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #193e2f, var(--bg) 75%);
+      color: var(--text);
+    }
+
+    /* TELA DE BLOQUEIO OBRIGATÓRIA */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top, #1c4535, #07130e 80%);
+      overflow-y: auto;
+    }
+
+    #lockScreen.hidden {
+      display: none !important;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 2px solid var(--switch-red);
+      border-radius: 24px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .switch-header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--switch-red);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .lock-box h1 {
+      margin: 0 0 10px;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      color: #fff;
+    }
+
+    .lock-box p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .lock-games {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .lock-game-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .lock-game-img {
+      width: 65px;
+      height: 95px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .lock-game-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .lock-controls {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .lock-controls label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--gold);
+    }
+
+    /* INTERFACE DO TORNEIO (SÓ APARECE APÓS INICIAR) */
+    #appShell {
+      display: none;
+    }
+    #appShell.active {
+      display: block;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(8, 24, 18, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 196, 48, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(244, 196, 48, 0.35);
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, input, select {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      padding: 10px 14px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.05s ease;
+    }
+    button:active { transform: scale(0.97); }
+
+    .btn-red { background: var(--switch-red); border-color: transparent; color: #fff; }
+    .btn-gold { background: var(--gold); border-color: transparent; color: #111; }
+    .btn-full { width: 100%; display: block; }
+
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 16px 60px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    /* GRID DAS CAPAS DO NINTENDO SWITCH */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card.active-game {
+      border-color: var(--gold);
+      box-shadow: 0 0 15px rgba(255, 204, 0, 0.3);
+    }
+
+    .game-cover-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .game-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .switch-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--switch-red);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      text-transform: uppercase;
+      z-index: 10;
+    }
+
+    .active-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: var(--gold);
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .card-body {
+      padding: 14px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: #fff;
+      line-height: 1.3;
+      height: 2.6em;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--surface-card);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .score-row strong {
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+
+    /* MODAL DE ADMIN */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 700;
+      background: rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 2px solid var(--switch-red);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .modal h2 { margin: 0 0 6px; font-size: 1.4rem; color: #fff; }
+    .modal p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .form-row > * { flex: 1 1 140px; }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .error {
+      color: #ff6b81;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE BLOQUEIO INICIAL -->
+  <section id="lockScreen" aria-live="polite">
+    <div class="lock-box">
+      <div class="switch-header-badge">
+        <span>🎮 Nintendo Switch</span>
+      </div>
+      <h1>Chame o administrador para começar o torneio</h1>
+      <p>O Torneio de Natal do Nintendo Switch está aguardando liberação para iniciar.</p>
+
+      <div class="lock-games">
+        <div class="lock-game-item">
+          <img class="lock-game-img" src="https://assets.nintendo.com/image/upload/c_fill,f_auto,q_auto,w_240/v1/ncom/en_US/games/switch/j/just-dance-2024-edition-switch/boxart" alt="Just Dance" onerror="this.src='https://placehold.co/120x180/102920/f4f7f5?text=Just+Dance'">
+          <span class="lock-game-title">Just Dance</span>
+        </div>
+        <div class="lock-game-item">
+          <img class="lock-game-img" src="https://assets.nintendo.com/image/upload/c_fill,f_auto,q_auto,w_240/v1/ncom/en_US/games/switch/n/new-super-mario-bros-u-deluxe-switch/boxart" alt="New Super Mario Bros" onerror="this.src='https://placehold.co/120x180/102920/f4f7f5?text=Mario+Bros'">
+          <span class="lock-game-title">New Super Mario Bros.</span>
+        </div>
+        <div class="lock-game-item">
+          <img class="lock-game-img" src="https://assets.nintendo.com/image/upload/c_fill,f_auto,q_auto,w_240/v1/ncom/en_US/games/switch/s/super-mario-party-jamboree-switch/boxart" alt="Mario Party" onerror="this.src='https://placehold.co/120x180/102920/f4f7f5?text=Mario+Party'">
+          <span class="lock-game-title">Mario Party Jamboree</span>
+        </div>
+        <div class="lock-game-item">
+          <img class="lock-game-img" src="https://assets.nintendo.com/image/upload/c_fill,f_auto,q_auto,w_240/v1/ncom/en_US/games/switch/m/mario-kart-8-deluxe-switch/boxart" alt="Mario Kart 8" onerror="this.src='https://placehold.co/120x180/102920/f4f7f5?text=Mario+Kart+8'">
+          <span class="lock-game-title">Mario Kart 8 Deluxe</span>
+        </div>
+      </div>
+
+      <div class="lock-controls">
+        <label for="lockPassInput">Senha do Administrador</label>
+        <div style="display: flex; gap: 8px;">
+          <input id="lockPassInput" type="password" placeholder="Senha" autocomplete="off" style="flex: 1; padding: 10px;" />
+          <button id="btnUnlockStart" type="button" class="btn-red">Iniciar Torneio</button>
+        </div>
+        <div id="lockError" class="error"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERFACE DO TORNEIO -->
+  <div id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <span>🎄 Nintendo Switch Xmas Cup</span>
+        <span id="syncPill" class="pill">Sync ON</span>
+      </div>
+      <div class="nav-actions">
+        <span id="activeGamePill" class="pill" style="background: rgba(230,0,18,0.15); color: #ff6b81; border-color: rgba(230,0,18,0.35);">Jogo: Just Dance</span>
+        <button id="btnOpenAdminMenu" type="button" class="btn-gold">Menu Admin</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="status-bar">
+        <span id="syncStatus">Sincronização automática ativa</span>
+        <span id="tournamentStatus" style="font-weight: 700; color: var(--gold);">Torneio em Andamento</span>
+      </div>
+
+      <!-- Cards dos jogos -->
+      <section id="syncGamesContainer" class="games-grid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- MENU DO ADMINISTRADOR -->
+  <div id="adminMenuOverlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Painel do Administrador</h2>
+      <p>Atualize placares e troque o jogo ativo.</p>
+
+      <div class="form-row">
+        <select id="gameSelect" style="width: 100%;"></select>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="p1ScoreInput" style="font-size: 0.8rem; display: block; margin-bottom: 4px;">Jogador 1</label>
+          <input id="p1ScoreInput" type="number" min="0" style="width: 100%;" />
+        </div>
+        <div>
+          <label for="p2ScoreInput" style="font-size: 0.8rem; display: block; margin-bottom: 4px;">Jogador 2</label>
+          <input id="p2ScoreInput" type="number" min="0" style="width: 100%;" />
+        </div>
+        <div>
+          <label for="p3ScoreInput" style="font-size: 0.8rem; display: block; margin-bottom: 4px;">Jogador 3</label>
+          <input id="p3ScoreInput" type="number" min="0" style="width: 100%;" />
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <button id="btnSetActiveGame" type="button" class="btn-gold">Marcar como Jogo Ativo</button>
+        <button id="btnSaveScores" type="button" class="btn-red">Salvar Placar</button>
+        <button id="btnToggleSync" type="button">Pausar / Retomar Sync</button>
+        <button id="btnForceSync" type="button">Sincronizar Agora</button>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnLockTournament" type="button" class="btn-red">Bloquear Torneio</button>
+        <button id="btnCloseAdminMenu" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
