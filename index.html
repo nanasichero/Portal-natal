@@ -470,6 +470,42 @@
           <input id="p2ScoreInput" type="number" min="0" style="width: 100%;" />
         </div>
       </div>
+  <div id="adminMenuOverlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Painel do Administrador</h2>
+      <p>Atualize placares e troque o jogo ativo.</p>
+
+      <div class="form-row">
+        <select id="gameSelect" style="width: 100%;"></select>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="p1ScoreInput" style="font-size: 0.8rem; display: block; margin-bottom: 4px;">Jogador 1</label>
+          <input id="p1ScoreInput" type="number" min="0" style="width: 100%;" />
+        </div>
+        <div>
+          <label for="p2ScoreInput" style="font-size: 0.8rem; display: block; margin-bottom: 4px;">Jogador 2</label>
+          <input id="p2ScoreInput" type="number" min="0" style="width: 100%;" />
+        </div>
+        <div>
+          <label for="p3ScoreInput" style="font-size: 0.8rem; display: block; margin-bottom: 4px;">Jogador 3</label>
+          <input id="p3ScoreInput" type="number" min="0" style="width: 100%;" />
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <button id="btnSetActiveGame" type="button" class="btn-gold">Marcar como Jogo Ativo</button>
+        <button id="btnSaveScores" type="button" class="btn-red">Salvar Placar</button>
+        <button id="btnToggleSync" type="button">Pausar / Retomar Sync</button>
+        <button id="btnForceSync" type="button">Sincronizar Agora</button>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnLockTournament" type="button" class="btn-red">Bloquear Torneio</button>
+        <button id="btnCloseAdminMenu" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
 
       <div class="actions-grid">
         <button id="btnSetActiveGame" type="button" class="btn-gold">Marcar como Jogo Ativo</button>
